@@ -48,7 +48,7 @@ jobs:
 
   build-docs:
     needs: [check-deltakit-token, check-documentation-links]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted]
     env:
       NB_EXECUTION_MODE: ${{ needs.check-deltakit-token.outputs.exists == 'true' && 'force' || 'off' }}
     steps:
