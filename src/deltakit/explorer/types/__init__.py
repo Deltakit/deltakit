@@ -1,3 +1,5 @@
+"""Re-export the public API of :mod:`deltakit_explorer.types`."""
+
 from deltakit_explorer.types import *  # noqa: F403
 
 # List only public members in `__all__`.
