@@ -1,6 +1,8 @@
 # (c) Copyright Riverlane 2020-2025.
-"""Three tests that run the circuit-generation, simulation, decoding and
-analysis pipeline end to end with real components rather than mocks.
+"""End-to-end tests of the circuit-generation to analysis pipeline.
+
+Three tests run the circuit-generation, simulation, decoding and analysis
+pipeline end to end with real components rather than mocks.
 """
 
 import warnings
@@ -22,8 +24,10 @@ from deltakit_explorer.qpu import QPU, SI1000Noise
 def _decoder_and_stim_circuit(
     distance: int, num_rounds: int, physical_error_rate: float
 ) -> tuple[PyMatchingDecoder, stim.Circuit]:
-    """Build a real MWPM decoder and its matching Stim circuit for a rotated
-    planar code Z-memory experiment, compiled onto a QPU with SI1000 noise.
+    """Build a real MWPM decoder and its matching Stim circuit.
+
+    The experiment is a rotated planar code Z-memory compiled onto a QPU with
+    SI1000 noise.
 
     Args:
         distance: Code distance, used as both the width and height of the
@@ -46,14 +50,21 @@ def _decoder_and_stim_circuit(
 
 
 class TestDecodingPipeline:
-    """End-to-end tests spanning circuit generation, simulation, decoding and
-    analysis together, instead of mocking any single layer.
+    """End-to-end tests spanning all pipeline layers together.
+
+    The tests run circuit generation, simulation, decoding and analysis
+    together, instead of mocking any single layer.
     """
 
     @pytest.mark.parametrize("distance", [3, 5, 7])
     def test_run_decoding_on_circuit_reports_few_failures_below_threshold(
         self, distance: int
     ) -> None:
+        """Check that decoding below threshold reports very few failures.
+
+        Args:
+            distance: Code distance of the rotated planar code.
+        """
         # p is low enough that failures are rare, but high enough that
         # thousands of shots carry non-trivial syndromes, so the decoder is
         # genuinely exercised. A working decoder fails ~8 times at d=3 and
@@ -75,6 +86,7 @@ class TestDecodingPipeline:
         assert result["fails"] == result["fails_log_0"]
 
     def test_stim_decoder_manager_is_deterministic_given_a_seed(self) -> None:
+        """Check that a seeded decoder manager reproduces identical results."""
         decoder, stim_circuit = _decoder_and_stim_circuit(
             distance=3, num_rounds=3, physical_error_rate=1e-3
         )
@@ -91,6 +103,7 @@ class TestDecodingPipeline:
         assert 0 < first_fails < 0.02 * first_shots
 
     def test_logical_error_rate_per_round_decreases_with_code_distance(self) -> None:
+        """Check that larger code distances suppress the per-round error rate."""
         # Below threshold, a larger code distance should suppress the
         # logical error rate per round; at or above threshold the ordering
         # reverses, so the choice of physical_error_rate is part of what

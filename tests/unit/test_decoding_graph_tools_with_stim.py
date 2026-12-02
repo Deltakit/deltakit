@@ -1,4 +1,6 @@
 # (c) Copyright Riverlane 2020-2025.
+"""Tests for decoding graph tools built from Stim-generated circuits."""
+
 from pathlib import Path
 
 import deltakit_stim as stim
@@ -19,7 +21,10 @@ from deltakit_decode.utils._graph_circuit_helpers import (
 
 
 class TestGraphToJSON:
+    """Tests for decoding graph JSON serialisation round trips."""
+
     def test_2_boundary_graph_to_json_raises_exception(self):
+        """Check that a two-boundary graph raises a ValueError."""
         graph = NXDecodingGraph.from_edge_list(
             [(i, (i + 1) % 17) for i in range(17)], boundaries=[16, 8]
         )
@@ -36,7 +41,15 @@ class TestGraphToJSON:
         ],
     )
     @classmethod
-    def stim_circuit(cls, request):
+    def stim_circuit(cls, request: pytest.FixtureRequest) -> stim.Circuit:
+        """Provide a Stim circuit for a surface code memory task.
+
+        Args:
+            request: Pytest fixture request carrying the code task parameter.
+
+        Returns:
+            A generated Stim circuit with noise on gates, resets and measurements.
+        """
         distance = 5
         return stim.Circuit.generated(
             request.param,
@@ -48,8 +61,13 @@ class TestGraphToJSON:
         )
 
     def test_full_graph_to_json_on_code_tasks_matches_original_graph(
-        self, stim_circuit
+        self, stim_circuit: stim.Circuit
     ):
+        """Check that a full JSON round trip reproduces the original graph.
+
+        Args:
+            stim_circuit: Stim circuit for a surface code memory task.
+        """
         graph, logicals, _ = parse_stim_circuit(stim_circuit)
         json_str = graph_to_json(graph, logicals, full=True)
         reconstructed_graph, reconstructed_logicals = nx_graph_from_json(json_str)
@@ -62,7 +80,14 @@ class TestGraphToJSON:
         assert reconstructed_graph.detector_records == graph.detector_records
         assert reconstructed_graph.edge_records == graph.edge_records
 
-    def test_graph_to_json_on_code_tasks_matches_original_graph(self, stim_circuit):
+    def test_graph_to_json_on_code_tasks_matches_original_graph(
+        self, stim_circuit: stim.Circuit
+    ):
+        """Check that a compact JSON round trip reproduces the original graph.
+
+        Args:
+            stim_circuit: Stim circuit for a surface code memory task.
+        """
         graph, logicals, _ = parse_stim_circuit(stim_circuit)
         json_str = graph_to_json(graph, logicals)
         reconstructed_graph, reconstructed_logicals = nx_graph_from_json(json_str)
@@ -75,6 +100,7 @@ class TestGraphToJSON:
 
 
 def test_stim_circuit_to_graph_dem_does_not_decompose_the_rep_code():
+    """Check that repetition code DEMs are not decomposed into separate pieces."""
     stim_rep_code = stim.Circuit.generated(
         "repetition_code:memory",
         distance=5,
@@ -92,7 +118,12 @@ def test_stim_circuit_to_graph_dem_does_not_decompose_the_rep_code():
         "surface_code:unrotated_memory_z",
     ],
 )
-def test_stim_circuit_to_graph_dem_does_decompose_non_rep_codes(code_task):
+def test_stim_circuit_to_graph_dem_does_decompose_non_rep_codes(code_task: str):
+    """Check that non-repetition-code DEMs are decomposed.
+
+    Args:
+        code_task: Stim code task used to generate the circuit.
+    """
     stim_rep_code = stim.Circuit.generated(
         code_task, distance=5, rounds=5, after_clifford_depolarization=0.1
     )
@@ -108,7 +139,13 @@ def test_stim_circuit_to_graph_dem_does_decompose_non_rep_codes(code_task):
     ],
 )
 @pytest.mark.parametrize("distance", [3, 5, 7])
-def test_compute_graph_distance(code_task, distance):
+def test_compute_graph_distance(code_task: str, distance: int):
+    """Check the unweighted graph distance equals the code distance.
+
+    Args:
+        code_task: Stim code task used to generate the circuit.
+        distance: Code distance and number of rounds of the circuit.
+    """
     stim_circ = stim.Circuit.generated(
         code_task,
         distance=distance,
@@ -129,7 +166,13 @@ def test_compute_graph_distance(code_task, distance):
     ],
 )
 @pytest.mark.parametrize("distance", [3, 5, 7])
-def test_compute_graph_weighted_distance(code_task, distance):
+def test_compute_graph_weighted_distance(code_task: str, distance: int):
+    """Check the weighted graph distance is bounded by the edge weights.
+
+    Args:
+        code_task: Stim code task used to generate the circuit.
+        distance: Code distance and number of rounds of the circuit.
+    """
     stim_circ = stim.Circuit.generated(
         code_task,
         distance=distance,
@@ -156,8 +199,16 @@ def test_compute_graph_weighted_distance(code_task, distance):
     ],
 )
 def test_compute_graph_distance_from_file(
-    circuit_path, expected_distance, reference_data_dir
+    circuit_path: Path, expected_distance: int, reference_data_dir: Path
 ):
+    """Check graph distances computed from reference Stim circuit files.
+
+    Args:
+        circuit_path: Path of the Stim circuit file, relative to the reference
+            data directory.
+        expected_distance: Expected graph distance of the loaded circuit.
+        reference_data_dir: Directory containing the reference data files.
+    """
     stim_circ = stim.Circuit.from_file(reference_data_dir / circuit_path)
     graph, logicals, stim_circ = parse_stim_circuit(stim_circ)
     assert compute_graph_distance(graph, logicals) == expected_distance
@@ -170,7 +221,12 @@ def test_compute_graph_distance_from_file(
         "surface_code:unrotated_memory_z",
     ],
 )
-def test_unweight_graph(code_task):
+def test_unweight_graph(code_task: str):
+    """Check that unweighting a graph sets every edge weight to one.
+
+    Args:
+        code_task: Stim code task used to generate the circuit.
+    """
     distance = 5
     stim_circ = stim.Circuit.generated(
         code_task,
@@ -197,7 +253,13 @@ def test_unweight_graph(code_task):
     ],
 )
 @pytest.mark.parametrize("distance", [3, 5, 7])
-def test_filter_to_edges(code_task, distance):
+def test_filter_to_edges(code_task: str, distance: int):
+    """Check that data and measurement edge filters return the right edges.
+
+    Args:
+        code_task: Stim code task used to generate the circuit.
+        distance: Code distance and number of rounds of the circuit.
+    """
     stim_circ = stim.Circuit.generated(
         code_task,
         distance=distance,

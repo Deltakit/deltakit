@@ -59,13 +59,19 @@ target-version = "py311"
 
 [lint]
 select = [
-    "A", "ARG", "B", "C4", "E", "EM", "EXE", "F", "FURB", "G", "I", "ICN", "N", "NPY", "PD",
-    "PGH", "PIE", "PL", "PT", "PTH", "PYI", "RET", "RUF", "SIM", "T", "UP", "W", "YTT"
+    "A", "ARG", "B", "C4", "D", "E", "EM", "EXE", "F", "FURB", "G", "I", "ICN", "N", "NPY",
+    "PD", "PGH", "PIE", "PL", "PT", "PTH", "PYI", "RET", "RUF", "SIM", "T", "UP", "W", "YTT"
 ]
 ignore = [
-    # Having an explicit argument to open() for the open mode is nice.
+    # Having an explicit argument to open() for the open mode is nice.
     "UP015"
 ]
+
+[lint.pydocstyle]
+# Docstrings follow the Google Sphinx style without types (types live in the
+# type annotations only):
+# https://www.sphinx-doc.org/en/master/usage/extensions/example_google.html
+convention = "google"
 
 # Specific per-file ignores
 [lint.per-file-ignores]
