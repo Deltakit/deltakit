@@ -1,4 +1,6 @@
 # (c) Copyright Riverlane 2020-2026.
+"""Tests that the deltakit namespace mirrors the upstream packages' public API."""
+
 import importlib
 import pkgutil
 
@@ -30,7 +32,12 @@ def _public_names(module):
 
 
 @pytest.mark.parametrize("module_name", NAMESPACE_MODULES)
-def test_namespace_mirrors_upstream_public_api(module_name):
+def test_namespace_mirrors_upstream_public_api(module_name: str):
+    """Check each re-export module mirrors the public API of its upstream package.
+
+    Args:
+        module_name: Import path of the re-export module under test.
+    """
     module = importlib.import_module(module_name)
     upstream = importlib.import_module(module_name.replace("deltakit.", "deltakit_", 1))
 

@@ -177,6 +177,23 @@ Please format issue and PR titles, as well as commit messages, in accordance wit
 
 Additional commit types recognised by the project include `release` (for changes related to release tooling or the release process) and `dev` (for development work that does not fit another category). These types are generally intended for use by package maintainers.
 
+### Docstring style
+
+Docstrings must follow the [Google style](https://www.sphinx-doc.org/en/master/usage/extensions/example_google.html) without types. Argument and return types belong in the type annotations only and must never be duplicated in the docstring. Docstrings are checked by `ruff` (the `pydocstyle` rules) and by [`pydoclint`](https://github.com/jsh9/pydoclint), both in CI and in `pre-commit`, so `just lint` must pass before opening a PR.
+
+```python
+def logical_error_probability(shots: int, failures: int) -> float:
+    """Estimate the logical error probability of an experiment.
+
+    Args:
+        shots: Number of shots taken.
+        failures: Number of observed logical failures.
+
+    Returns:
+        The estimated logical error probability.
+    """
+```
+
 ### Rebasing and force-Pushing
 
 During PR review, please avoid rebasing or force-pushing to your branch. If changes are needed, feel free to add revert or merge commits and always use regular pushes. This allows reviewers to easily track what has changed since their last review.

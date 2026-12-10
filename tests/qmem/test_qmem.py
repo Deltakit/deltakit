@@ -1,4 +1,9 @@
 # (c) Copyright Riverlane 2020-2025.
+"""End-to-end Q-memory experiments on a rotated planar code.
+
+Follows the noise model of https://arxiv.org/abs/2205.09828.
+"""
+
 from itertools import groupby
 from operator import itemgetter
 from pathlib import Path
@@ -32,26 +37,17 @@ filename = Path(f"RPC_MWPM_X_MEM_{max_shots:.0e}_shots.csv")
 def rotated_planar_xmem_noiseless(
     x_distance: int, z_distance: int, num_rounds: int
 ) -> tuple[RotatedPlanarCode, Circuit]:
-    """This function takes as input quantum memory parameters (X-distance, Z-distance,
-    Num Rounds) and returns a noiseless logical-X quantum memory circuit in a default
-    gate set.
+    """Create a noiseless logical-X quantum memory circuit in a default gate set.
 
-    Parameters
-    ----------
-    x_distance : int
-        X error distance for code.
-    z_distance : int
-        Z error distance for code.
-    num_rounds : int
-        Number of rounds of syndrome extraction.
+    Args:
+        x_distance: X error distance for code.
+        z_distance: Z error distance for code.
+        num_rounds: Number of rounds of syndrome extraction.
 
-    Returns
-    -------
-    Tuple[RotatedPlanarCode, Circuit]
-        A tuple of the code object, and a `deltakit.circuit.Circuit` object describing
-        the quantum memory experiment.
+    Returns:
+        The code object and a `deltakit.circuit.Circuit` object describing the
+        quantum memory experiment.
     """
-
     # Create the code object.
     code = RotatedPlanarCode(width=x_distance, height=z_distance)
 
@@ -64,21 +60,14 @@ def rotated_planar_xmem_noiseless(
 
 
 def noise_model(physical_error_rate: float) -> NoiseParameters:
-    """This function takes as input a single parameter: the physical noise rate (p) of
-    our noise model. It creates the same noise model as outlined in the paper
-    https://arxiv.org/abs/2205.09828 and returns the relevant NoiseParameters object.
+    """Create the noise model outlined in https://arxiv.org/abs/2205.09828.
 
-    Parameters
-    ----------
-    physical_error_rate : float
-        Single parameter describing the noise of physical qubits.
+    Args:
+        physical_error_rate: Single parameter describing the noise of physical qubits.
 
-    Returns
-    -------
-    NoiseParameters
+    Returns:
         An object that contains all information about the noise model.
     """
-
     # Single- and two-qubit gates are affected by unbiased depolarising
     # noise channels of the same strength.
     gate_noise = [
@@ -118,29 +107,22 @@ def noise_model(physical_error_rate: float) -> NoiseParameters:
 def rotated_planar_xmem_noisy(
     x_distance: int, z_distance: int, num_rounds: int, noise_model: NoiseParameters
 ) -> Circuit:
-    """This function uses similar inputs to `rotated_planar_xmem_noiseless`, with the
-    addition of a noise model. It also has a restricted gate set hardcoded in, to match
-    the gate set used in the paper.
+    """Create a noisy quantum memory circuit in a restricted gate set.
 
+    Uses similar inputs to `rotated_planar_xmem_noiseless`, with the addition of
+    a noise model. It also has a restricted gate set hardcoded in, to match the
+    gate set used in the paper.
 
-    Parameters
-    ----------
-    x_distance : int
-        X error distance for code.
-    z_distance : int
-        Z error distance for code.
-    num_rounds : int
-        Number of rounds of syndrome extraction.
-    noise_model : NoiseParameters
-        The noise model to consider.
+    Args:
+        x_distance: X error distance for code.
+        z_distance: Z error distance for code.
+        num_rounds: Number of rounds of syndrome extraction.
+        noise_model: The noise model to consider.
 
-    Returns
-    -------
-    Circuit
+    Returns:
         A `deltakit.circuit.Circuit` object describing a noisy quantum memory
         experiment.
     """
-
     # Get code object and the noiseless circuit
     code, noiseless_circuit = rotated_planar_xmem_noiseless(
         x_distance=x_distance, z_distance=z_distance, num_rounds=num_rounds
@@ -169,27 +151,20 @@ def rotated_planar_xmem_noisy(
 def experiment_decoder_manager(
     x_distance: int, z_distance: int, num_rounds: int, physical_error_rate: float
 ) -> StimDecoderManager:
-    """This function will combine all previous functions to return a single value: the
-    logical error probability.
+    """Create the decoder manager for a noisy rotated-planar-code X-memory.
 
-    Parameters
-    ----------
-    x_distance : int
-        X error distance for code.
-    z_distance : int
-        Z error distance for code.
-    num_rounds : int
-        Number of rounds of syndrome extraction.
-    physical_error_rate : float
-        Single parameter describing the noise of each physical qubit.
+    Combines the code construction, noise model and decoder of the previous
+    helpers into a single object able to run the experiment.
 
-    Returns
-    -------
-    float
-        The logical error probability for this code instance.
+    Args:
+        x_distance: X error distance for code.
+        z_distance: Z error distance for code.
+        num_rounds: Number of rounds of syndrome extraction.
+        physical_error_rate: Noise rate applied to each physical qubit.
 
+    Returns:
+        The decoder manager for this code instance.
     """
-
     # Get the noise profile
     noise_profile = noise_model(physical_error_rate=physical_error_rate)
 
@@ -222,14 +197,15 @@ def experiment_decoder_manager(
     )
 
 
-def plot_per_round_logical_error(data, colors, distance: int) -> None:
-    """Plot the logical error probability per round of a single distance value,
-    with data taken from the results CSV.
+def plot_per_round_logical_error(
+    data: pd.DataFrame, colors: dict[int, str], distance: int
+) -> None:
+    """Plot the logical error probability per round for a single distance.
 
-    Parameters
-    ----------
-    distance : int
-        Which distance value to plot the logical error probability per round of.
+    Args:
+        data: Results data taken from the results CSV.
+        colors: Mapping from code distances to plot colours.
+        distance: Distance value to plot the logical error probability per round of.
     """
     subframe = data[(data["Num Rounds"] == distance)].sort_values(by=["Physical Error"])
 
@@ -248,6 +224,7 @@ def plot_per_round_logical_error(data, colors, distance: int) -> None:
 
 @pytest.mark.slow
 def test_qmem() -> None:
+    """Run Q-memory experiments and plot logical error rates per round."""
     _ = experiment_decoder_manager(
         x_distance=3, z_distance=3, num_rounds=3, physical_error_rate=0.01
     ).run_batch_shots(10_000)
