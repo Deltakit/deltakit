@@ -1,24 +1,27 @@
-"""Sphinx extension providing a ``gallery`` directive.
+"""Sphinx extension that adds a ``gallery`` directive.
 
-The directive renders a sphinx-design card grid followed by a hidden toctree
-over the same documents. It writes the grid as reST or MyST source, matching
-the page it is used in, and parses that in place, so it relies only on
-sphinx-design's documented directives and roles.
+The directive shows a grid of cards that link to other pages. It also adds
+those pages to a hidden toctree, so that they appear in the sidebar.
 
-Entries come from a YAML file beside the page (``gallery.yml`` by default): a
-list of mappings, each with exactly one of ``doc`` (a docname relative to the
-page) or ``ref`` (an autosectionlabel label, ``<docname>:<Section Title>``),
-and optionally ``title``, ``summary``, ``level`` (``beginner``,
-``intermediate`` or ``advanced``), ``tags`` (one tag or a list of them),
-``meta`` and ``thumbnail`` (a path relative to the page, or to the source
-directory when it starts with ``/``). Without that file, the sibling
-``*.ipynb`` and ``*.md`` documents are listed in filename order.
+It reads the cards from ``gallery.yml``, in the same folder as the page. See
+``Key`` for the fields each card can have. If there is no ``gallery.yml``, it
+shows a card for each ``.md`` and ``.ipynb`` page in the folder, sorted by
+file name.
 
-All text is shown as written, never parsed as markup. A ``ref`` entry without
-a ``title`` shows the section title from its ``ref``, so give it a ``title``
-when the heading contains markup such as inline code or maths.
+Options:
 
-Entries without a ``thumbnail`` show the Deltakit logo.
+- ``:columns:``: how many cards fit in each row, as in sphinx-design's
+  ``grid``. Give one number, or four for screen sizes from narrowest to
+  widest.
+- ``:entries:``: read the cards from this file instead of ``gallery.yml``.
+- ``:no-toctree:``: do not add the pages to the toctree.
+
+Card text is shown exactly as typed, with no formatting. A ``ref`` card with
+no ``title`` shows the section title from ``ref``, so add a ``title`` if the
+heading has code or maths in it.
+
+The directive builds the grid from sphinx-design's ``grid`` and
+``grid-item-card`` directives, written in reST or MyST to match the page.
 """
 
 from __future__ import annotations
@@ -43,18 +46,23 @@ logger = logging.getLogger(__name__)
 
 
 class Key(StrEnum):
-    """The keys of a gallery entry.
+    """The fields of a card in ``gallery.yml``.
+
+    Each card needs either ``doc`` or ``ref``. The other fields are optional,
+    and leaving one empty is the same as leaving it out.
 
     Attributes:
-        DOC: A docname, relative to the page.
-        REF: An autosectionlabel label, ``<docname>:<Section Title>``.
-        TITLE: The card title.
-        SUMMARY: The card text.
-        LEVEL: The difficulty, one of the ``Level`` values.
-        TAGS: One tag, or a list of them.
-        META: A short line shown in the card footer.
-        THUMBNAIL: An image path, relative to the page or, when it starts with
-            ``/``, to the source directory.
+        DOC: The page to link to: its path from the gallery page's folder,
+            without the file extension.
+        REF: A section to link to: ``<page path from docs/>:<section title>``.
+        TITLE: The card title. If empty, the page or section title is used.
+        SUMMARY: Text under the title.
+        LEVEL: How hard the page is: one of the ``Level`` values.
+        TAGS: One tag, or a list of tags.
+        META: Short text at the bottom of the card.
+        THUMBNAIL: The card image: its path from the gallery page's folder, or
+            from ``docs/`` if it starts with ``/``. If empty, the Deltakit logo
+            is used.
     """
 
     DOC = "doc"

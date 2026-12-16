@@ -1,10 +1,11 @@
-"""Tests for the ``gallery`` Sphinx extension in ``docs/_ext``.
+"""Tests for the ``gallery`` Sphinx extension in ``docs/_ext/gallery.py``.
 
-They check how entries files and directive options are read, which is what
-most often breaks when content is added to a gallery, without building any
-documentation. The extension needs Sphinx and PyYAML, which the ``test`` group
-does not install, so these tests are skipped without them. Run them with
-``uv run --group docs --group test pytest tests/docs``.
+They check that the extension reads ``gallery.yml`` files and directive options
+correctly, and that every page and image listed in a ``gallery.yml`` exists.
+They do not build the docs.
+
+Run them with ``uv run --group docs --group test pytest tests/docs``. Without
+the docs dependencies, they are skipped.
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ GALLERIES = sorted(
     path for path in DOCS.rglob("gallery.yml") if "_build" not in path.parts
 )
 
+# Skip this file if Sphinx or PyYAML is missing. gallery.py needs both, but
+# only the docs dependency group installs them.
 pytest.importorskip("sphinx")
 pytest.importorskip("yaml")
 sys.path.insert(0, str(DOCS / "_ext"))
