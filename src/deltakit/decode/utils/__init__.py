@@ -1,3 +1,5 @@
+"""Re-export the public API of :mod:`deltakit_decode.utils`."""
+
 from deltakit_decode.utils import *  # noqa: F403
 
 # List only public members in `__all__`.

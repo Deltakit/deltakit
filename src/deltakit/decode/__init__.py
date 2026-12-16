@@ -1,3 +1,5 @@
+"""Re-export the public API of :mod:`deltakit_decode` and the cloud decoders."""
+
 from deltakit_decode import *  # noqa: F403
 from deltakit_explorer._cloud_decoders import (
     ACDecoder,

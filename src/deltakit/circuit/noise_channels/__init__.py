@@ -1,3 +1,5 @@
+"""Re-export the public API of :mod:`deltakit_circuit.noise_channels`."""
+
 from deltakit_circuit.noise_channels import *  # noqa: F403
 
 # List only public members in `__all__`.

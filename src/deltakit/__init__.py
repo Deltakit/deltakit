@@ -1,4 +1,6 @@
 # (c) Copyright Riverlane 2020-2025.
+"""Deltakit: a toolkit for quantum error correction experiments."""
+
 from __future__ import annotations
 
 import importlib.metadata

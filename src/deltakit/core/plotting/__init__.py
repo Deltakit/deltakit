@@ -1,3 +1,5 @@
+"""Re-export the public API of :mod:`deltakit_core.plotting`."""
+
 from deltakit_core.plotting import *  # noqa: F403
 
 # List only public members in `__all__`.
