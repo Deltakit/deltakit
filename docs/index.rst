@@ -63,21 +63,7 @@ To get started with Deltakit, follow these steps:
    :maxdepth: 2
    :hidden:
 
-   Home <self>
    setup
    guide/getting_started
    examples/index
-   deltakit_compile/index
-   deltakit_visualise/index
-
-.. toctree::
-   :maxdepth: 1
-   :hidden:
-
-   api
-
-.. toctree::
-   :maxdepth: 2
-   :hidden:
-
    CONTRIBUTING
