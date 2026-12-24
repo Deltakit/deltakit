@@ -89,6 +89,9 @@ def _channel() -> str:
     Documentation built for a release links to the released documentation of
     the other sites. Everything else, including local builds and pull request
     previews, links to their latest documentation.
+
+    Returns:
+        ``"stable"`` for a release build, and ``"latest"`` otherwise.
     """
     if (
         os.environ.get("READTHEDOCS_VERSION") == "stable"
@@ -125,6 +128,20 @@ def _page_item(
     The item is the page's entry in the root document's table of contents, with
     the page's own sub-pages under it. The root document has no entry there, so
     it gets a plain link.
+
+    Args:
+        app: The Sphinx application.
+        pagename: The page being rendered, which decides the current entry.
+        context: The template context of that page.
+        entry: The sidebar entry to render.
+        page: The document the entry links to.
+
+    Returns:
+        The HTML of the entry's list item.
+
+    Raises:
+        ExtensionError: If the page is not in the root document's table of
+            contents.
     """
     root = app.config.root_doc
     if page == root:
@@ -174,7 +191,14 @@ def _add_nav(
 
 
 def setup(app: Sphinx) -> dict[str, Any]:
-    """Register the extension with Sphinx."""
+    """Register the extension with Sphinx.
+
+    Args:
+        app: The Sphinx application.
+
+    Returns:
+        The extension's metadata.
+    """
     app.add_config_value("deltakit_nav_current", None, "html", types=[str])
     app.add_config_value("deltakit_nav_pages", {}, "html", types=[dict])
     app.add_config_value("deltakit_nav_hidden", (), "html", types=[tuple, list])

@@ -21,9 +21,13 @@ if TYPE_CHECKING:
 
 
 class NotebookLinks(SphinxPostTransform):
-    """Turn MyST links to ``<notebook>.ipynb`` into links to that notebook's page."""
+    """Turn MyST links to ``<notebook>.ipynb`` into links to that notebook's page.
 
-    # Run before MyST resolves its references, at priority 9.
+    Attributes:
+        default_priority: Runs the transform before MyST resolves its
+            references, at priority 9.
+    """
+
     default_priority = 8
 
     def run(self, **_kwargs: Any) -> None:
@@ -44,6 +48,13 @@ class NotebookLinks(SphinxPostTransform):
 
 
 def setup(app: Sphinx) -> dict[str, Any]:
-    """Register the extension with Sphinx."""
+    """Register the extension with Sphinx.
+
+    Args:
+        app: The Sphinx application.
+
+    Returns:
+        The extension's metadata.
+    """
     app.add_post_transform(NotebookLinks)
     return {"parallel_read_safe": True, "parallel_write_safe": True}
