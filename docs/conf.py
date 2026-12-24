@@ -7,7 +7,13 @@
 # -- Path setup --------------------------------------------------------------
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import deltakit
+
+# Make the local extensions in `_ext` importable.
+sys.path.insert(0, str(Path(__file__).parent / "_ext"))
 
 # -- Project information -----------------------------------------------------
 
@@ -29,6 +35,12 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.mathjax",
     "sphinx_design",
+    # Builds the sidebar shared by the Deltakit documentation sites:
+    # see `_ext/deltakit_nav.py`.
+    "deltakit_nav",
+    # Resolves links to `.ipynb` files to the notebook pages built from
+    # Markdown: see `_ext/notebook_links.py`.
+    "notebook_links",
 ]
 myst_enable_extensions = [
     "colon_fence",
@@ -45,7 +57,9 @@ nb_execution_excludepatterns = [
     "**/*.ipynb",
 ]
 nb_execution_cache_path = ".jupyter_cache"
-nb_execution_timeout = 300
+# Seconds a single cell may run. The slowest cell, in `guide/error_budgeting.md`,
+# took 449 s on a laptop in December 2026.
+nb_execution_timeout = 900
 
 autosectionlabel_prefix_document = True
 autosummary_generate = True
@@ -67,8 +81,13 @@ exclude_patterns = [
     "_build/jupyter_execute",
     "_build/html",
     "examples/notebooks/demo",
-    "examples/notebooks/template_notebook.ipynb",
-    "examples/notebooks/qmem/rotated_planar_quantum_memory_plots.ipynb",
+    "examples/notebooks/template_notebook.md",
+    "examples/notebooks/qmem/rotated_planar_quantum_memory_plots.md",
+    # The guides of the deltakit-compile and deltakit-visualise packages are
+    # published on their own sites, which the sidebar links to. These copies
+    # are not built here.
+    "deltakit_compile",
+    "deltakit_visualise",
 ]
 
 # The name of the Pygments (syntax highlighting) style to use.
@@ -89,6 +108,20 @@ html_theme = "sphinxawesome_theme"
 # Paths that contain custom static files (such as style sheets), relative to this
 # directory. They are copied after the theme's static files.
 html_static_path = ["_static"]
+
+# Show the sidebar shared by the Deltakit documentation sites in place of the
+# theme's table of contents. This site owns the entries for its own pages, each
+# of which links to the page and expands into its sub-pages. The API reference
+# is linked from the other sites and the home page, not from this sidebar.
+html_sidebars = {"**": ["sidebar_main_nav_links.html", "sidebar_deltakit_nav.html"]}
+deltakit_nav_pages = {
+    "home": "index",
+    "setup": "setup",
+    "getting-started": "guide/getting_started",
+    "examples": "examples/index",
+    "contributing": "CONTRIBUTING",
+}
+deltakit_nav_hidden = ("reference-api",)
 
 # Custom style sheets, relative to the paths in `html_static_path`.
 html_css_files = ["css/custom.css"]

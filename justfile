@@ -20,9 +20,9 @@ security:
     uv run --group security bandit .
     uv run --group security pip-audit --ignore-vuln CVE-2025-53000 --ignore-vuln PYSEC-2026-2132
 
-# Build the HTML documentation.
-docs:
-    uv run --group docs sphinx-build -W -b html docs docs/_build/html
+# Build the HTML documentation; `just docs force` also runs every notebook.
+docs mode="off":
+    uv run --group docs sphinx-build -W -D nb_execution_mode={{mode}} -b html docs docs/_build/html
 
 # Build distributions.
 build:

@@ -1,6 +1,21 @@
 /* Style overrides for the Deltakit documentation, loaded on top of the theme. */
 
 /*
+ * Sidebar entries that lead to another Deltakit documentation site end in an
+ * external-link icon. Line it up with the chevrons of the sections that
+ * expand, and give it the same muted colour.
+ */
+#left-sidebar a.reference.external {
+  justify-content: space-between;
+}
+
+#left-sidebar a.reference.external > svg {
+  flex-shrink: 0;
+  margin-inline: 2px;
+  color: var(--color-muted-foreground);
+}
+
+/*
  * Stim circuit diagrams, such as `circuit.diagram("timeline-svg")`, are SVG
  * images drawn with black lines and text on a transparent canvas, so they
  * disappear against the dark theme's background. Give every SVG image in the
