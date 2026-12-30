@@ -89,7 +89,7 @@ docs = [
   "sphinx-copybutton>=0.5",
   "sphinx-design>=0.6",
   "sphinx-autobuild>=2024.10.3",
-  "myst-parser>=4.0",
+  "myst-parser>=5.2",
   "vale>=3.12",
   "jupytext>=1.17",
   "jupyter>=1.1",
@@ -110,6 +110,25 @@ release = [
   "tomlkit>=0.13,<0.16",
   "pip-licenses>=5.0",
   "python-semantic-release>=10.6.1,<11",
+]
+
+[tool.uv]
+# Lowest versions without known vulnerabilities, as reported by pip-audit.
+# We do not depend on these packages directly: they are pulled in by our
+# dependencies. Upgrading those dependencies is not enough, because their stable
+# releases still accept the vulnerable versions. A constraint only restricts the version, it does not install the
+# package, and it does not affect users who install deltakit.
+constraint-dependencies = [
+  # Python 3.11 and 3.12 cannot use the fixed version: the Sphinx releases that
+  # support them require docutils<0.23.
+  "docutils>=0.23.1; python_version >= '3.13'",
+  "filelock>=4.3.0",
+  "graphql-core>=3.3.1",
+  "opentelemetry-api>=1.45.2",
+  # soupsieve 3 and later do not support the first Python 3.11 releases.
+  "soupsieve>=4.0.0; python_full_version >= '3.11.5'",
+  "tornado>=6.6.1",
+  "virtualenv>=21.14.13",
 ]
 
 [tool.mypy]
@@ -252,10 +271,7 @@ allowed_tags = [
 extend_exclude = ["deltakit_*", "docs/", "tools/"]
 
 [tool.deptry.per_rule_ignores]
-DEP002 = [
-  "deltakit-compile",
-  "deltakit-visualise",
-]
+DEP002 = ["deltakit-compile", "deltakit-visualise"]
 
 [tool.coverage.report]
 exclude_also = ["raise NotImplementedError", "return NotImplemented"]
