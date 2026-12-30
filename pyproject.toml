@@ -129,6 +129,13 @@ constraint-dependencies = [
   "soupsieve>=4.0.0; python_full_version >= '3.11.5'",
   "tornado>=6.6.1",
   "virtualenv>=21.14.13",
+  # ``deltakit-explorer`` needs ``numba`` (through ``galois``), and ``numba`` does not
+  # support numpy 2.6 yet. Without this bound, uv picks numpy 2.6 with an old ``numba``
+  # beta that does not declare the limit. That beta fails to install on Python 3.15 and
+  # to import with numpy 2.6. The bound is only here, and not in the main dependencies,
+  # because users of this package do not need ``numba``.
+  # Remove it once ``numba`` supports numpy 2.6.
+  "numpy<2.6",
 ]
 
 [tool.mypy]
@@ -204,7 +211,7 @@ neighbors = "neighbors"
 capitalize = "capitalize"
 labeled = "labeled"
 labeler = "labeler"
-Normalize = "Normalize"             # matplotlib API name
+Normalize = "Normalize"           # matplotlib API name
 
 [tool.typos.files]
 # Paths/patterns to exclude from spell checking
