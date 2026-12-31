@@ -57,7 +57,7 @@ tests_extras = [
   "pandas >=3.0.6, <4; python_version >= '3.15'",
 ]
 test = [
-  "pytest>=9.0,<9.2.0",
+  "pytest>=9.0,<9.3.0",
   "pytest-cov>=7.0",
   "pytest-skip-slow>=0.0.5",
   { include-group = "tests_extras" },
@@ -84,12 +84,12 @@ docs_extras = [
 docs = [
   { include-group = "docs_extras" },
   "myst_nb>=1.0",
-  "sphinxawesome-theme>=5.3,<6.0.6",
+  "sphinxawesome-theme>=5.3,<6.0.7",
   "sphinx-autodoc-typehints>=3.0",
   "sphinx-copybutton>=0.5",
   "sphinx-design>=0.6",
   "sphinx-autobuild>=2024.10.3",
-  "myst-parser>=4.0",
+  "myst-parser>=5.2",
   "vale>=3.12",
   "jupytext>=1.17",
   "jupyter>=1.1",
@@ -104,12 +104,38 @@ dev = [
   "rust-just",
   # other
   "pre-commit~=4.2",
-  "validate-pyproject>=0.24.1,<0.27.0",
+  "validate-pyproject>=0.24.1,<0.28.0",
 ]
 release = [
   "tomlkit>=0.13,<0.16",
   "pip-licenses>=5.0",
   "python-semantic-release>=10.6.1,<11",
+]
+
+[tool.uv]
+# Lowest versions without known vulnerabilities, as reported by pip-audit.
+# We do not depend on these packages directly: they are pulled in by our
+# dependencies. Upgrading those dependencies is not enough, because their stable
+# releases still accept the vulnerable versions. A constraint only restricts the version, it does not install the
+# package, and it does not affect users who install deltakit.
+constraint-dependencies = [
+  # Python 3.11 and 3.12 cannot use the fixed version: the Sphinx releases that
+  # support them require docutils<0.23.
+  "docutils>=0.23.1; python_version >= '3.13'",
+  "filelock>=4.3.0",
+  "graphql-core>=3.3.1",
+  "opentelemetry-api>=1.45.2",
+  # soupsieve 3 and later do not support the first Python 3.11 releases.
+  "soupsieve>=4.0.0; python_full_version >= '3.11.5'",
+  "tornado>=6.6.1",
+  "virtualenv>=21.14.13",
+  # ``deltakit-explorer`` needs ``numba`` (through ``galois``), and ``numba`` does not
+  # support numpy 2.6 yet. Without this bound, uv picks numpy 2.6 with an old ``numba``
+  # beta that does not declare the limit. That beta fails to install on Python 3.15 and
+  # to import with numpy 2.6. The bound is only here, and not in the main dependencies,
+  # because users of this package do not need ``numba``.
+  # Remove it once ``numba`` supports numpy 2.6.
+  "numpy<2.6",
 ]
 
 [tool.mypy]
@@ -185,7 +211,7 @@ neighbors = "neighbors"
 capitalize = "capitalize"
 labeled = "labeled"
 labeler = "labeler"
-Normalize = "Normalize"             # matplotlib API name
+Normalize = "Normalize"           # matplotlib API name
 
 [tool.typos.files]
 # Paths/patterns to exclude from spell checking
@@ -252,10 +278,7 @@ allowed_tags = [
 extend_exclude = ["deltakit_*", "docs/", "tools/"]
 
 [tool.deptry.per_rule_ignores]
-DEP002 = [
-  "deltakit-compile",
-  "deltakit-visualise",
-]
+DEP002 = ["deltakit-compile", "deltakit-visualise"]
 
 [tool.coverage.report]
 exclude_also = ["raise NotImplementedError", "return NotImplemented"]
