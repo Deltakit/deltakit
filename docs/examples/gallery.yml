@@ -1,0 +1,76 @@
+# The cards on index.rst, in the order they appear.
+#
+# Each card needs one of:
+#   doc        The page to link to: its path from this folder, without the
+#              file extension. For example, notebooks/simulation/ac_decoding.
+#   ref        A section to link to: "<page path from docs/>:<section title>".
+#
+# Optional fields:
+#   title      Card title. If empty, the page or section title is used.
+#   level      beginner, intermediate or advanced.
+#   tags       One tag, or a list such as [Cloud decoder, Downloads data].
+#   summary    Text under the title.
+#   meta       Short text at the bottom of the card.
+#   thumbnail  Card image: its path from this folder, or from docs/ if it
+#              starts with /. If empty, the Deltakit logo is used.
+#
+# Leaving a field empty is the same as leaving it out. Any other field name is
+# an error. Text is shown exactly as typed, with no formatting. Put yes and no
+# in quotes, or YAML reads them as true and false.
+#
+# The Key class in docs/_ext/gallery.py defines these fields.
+# tests/docs/test_gallery.py checks that every page and image here exists.
+- doc: notebooks/simulation/stim_simulation
+  title: Simulation and decoding of a QEC experiment
+  level: beginner
+  thumbnail:
+  summary:
+  meta:
+- doc: notebooks/simulation/ac_decoding
+  title: Decoding with Ambiguity Clustering
+  level: advanced
+  tags: [Cloud decoder]
+  thumbnail:
+  summary:
+  meta:
+- doc: notebooks/google_qmem_experiment/decode
+  title: Decoding a quantum memory experiment
+  level: intermediate
+  tags: [Downloads data]
+  thumbnail:
+  summary:
+  meta:
+- doc: notebooks/google_qmem_experiment/noise_analysis
+  title: Noise analysis for a quantum memory experiment
+  level: intermediate
+  tags: [Downloads data]
+  thumbnail:
+  summary:
+  meta:
+- doc: notebooks/simulation/shot_analysis
+  title: Analysis of per-shot decoding
+  level: intermediate
+  thumbnail:
+  summary:
+  meta:
+- doc: notebooks/simulation/server_simulation
+  title: Simulation of Stim-like circuits
+  level: beginner
+  tags: [Needs credentials]
+  thumbnail:
+  summary:
+  meta:
+- doc: notebooks/simulation/leakage_demo
+  title: Quick-tour of leakage-aware decoding
+  level: intermediate
+  tags: [Cloud decoder]
+  thumbnail:
+  summary:
+  meta:
+- doc: notebooks/simulation/leakage-aware_decoding
+  title: Leakage-aware decoding with the LCD
+  level: advanced
+  tags: [Cloud decoder]
+  thumbnail:
+  summary:
+  meta:
