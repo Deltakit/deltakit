@@ -1,3 +1,5 @@
+:orphan:
+
 .. meta::
    :robots: noindex, nofollow
 

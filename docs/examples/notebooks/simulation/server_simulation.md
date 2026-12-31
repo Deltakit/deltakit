@@ -47,8 +47,7 @@ When a `Client` instance is provided using the `client` parameter, simulations a
 
 ```{code-cell} ipython3
 from deltakit.explorer import Client
-Client.set_token('<your token here>')  # see "Setup" documentation
-client = Client.get_instance()
+client = Client.get_instance()  # uses the token set up in the "Setup" documentation
 measurements, _ = simulate_with_stim(bell_circuit, shots=8, client=client)
 measurements
 ```
