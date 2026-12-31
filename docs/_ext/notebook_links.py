@@ -10,7 +10,7 @@ own: this extension points it at the page built from the Markdown notebook.
 
 from __future__ import annotations
 
-import posixpath
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from sphinx import addnodes
@@ -38,9 +38,11 @@ class NotebookLinks(SphinxPostTransform):
             if not path.endswith(".ipynb"):
                 continue
             refdoc = node.get("refdoc", self.env.docname)
-            docname = posixpath.normpath(
-                posixpath.join(posixpath.dirname(refdoc), path.removesuffix(".ipynb"))
-            )
+            srcdir = Path(self.env.srcdir).resolve()
+            notebook = ((srcdir / refdoc).parent / path).resolve()
+            if not notebook.is_relative_to(srcdir):
+                continue
+            docname = notebook.relative_to(srcdir).with_suffix("").as_posix()
             if docname in self.env.found_docs:
                 node["refdomain"] = "doc"
                 node["reftarget"] = docname

@@ -83,11 +83,6 @@ exclude_patterns = [
     "examples/notebooks/demo",
     "examples/notebooks/template_notebook.md",
     "examples/notebooks/qmem/rotated_planar_quantum_memory_plots.md",
-    # The guides of the deltakit-compile and deltakit-visualise packages are
-    # published on their own sites, which the sidebar links to. These copies
-    # are not built here.
-    "deltakit_compile",
-    "deltakit_visualise",
 ]
 
 # The name of the Pygments (syntax highlighting) style to use.
