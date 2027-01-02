@@ -1,5 +1,7 @@
 # (c) Copyright Riverlane 2020-2026.
 # Import tests require a fresh interpreter.
+"""Import tests for the deltakit package run in fresh interpreters."""
+
 import subprocess  # nosec B404
 import sys
 import textwrap
@@ -22,7 +24,12 @@ def _run_in_fresh_interpreter(script):
     "statement",
     ["import deltakit", "import deltakit.circuit", "import deltakit.core"],
 )
-def test_import_does_not_load_explorer(statement):
+def test_import_does_not_load_explorer(statement: str):
+    """Check that importing deltakit does not load deltakit_explorer.
+
+    Args:
+        statement: Import statement executed before the assertions.
+    """
     script = f"""
 import sys
 {statement}
@@ -47,7 +54,12 @@ assert not any(
         "Client = deltakit.Client",
     ],
 )
-def test_client_import_preserves_public_api(statement):
+def test_client_import_preserves_public_api(statement: str):
+    """Check that importing Client preserves the deltakit public API.
+
+    Args:
+        statement: Import statement executed before the assertions.
+    """
     script = f"""
 import deltakit
 {statement}
@@ -62,6 +74,7 @@ assert deltakit.__all__ == ["Client"]
 
 
 def test_unknown_attribute_raises_attribute_error():
+    """Check that accessing an unknown attribute raises AttributeError."""
     script = textwrap.dedent("""
         import deltakit
 
